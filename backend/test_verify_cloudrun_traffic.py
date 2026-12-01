@@ -194,7 +194,7 @@ def test_cli_returns_zero_on_valid_input_and_one_on_failure(monkeypatch, capsys)
     assert "::error::" in capsys.readouterr().out
 
 
-def test_ci_workflow_routes_and_verifies_traffic_and_sets_panel_capacity():
+def test_ci_workflow_routes_and_verifies_traffic_and_sets_deploy_capacity():
     workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
 
     assert "scripts/verify_cloudrun_traffic.py" in workflow
@@ -217,9 +217,9 @@ def test_ci_workflow_routes_and_verifies_traffic_and_sets_panel_capacity():
     assert staging_route < staging_verify < staging_smoke
     assert "--to-latest" in staging_job[staging_route:staging_verify]
 
-    # Production: 1 warm instance, max 4 instances, concurrency 20, traffic routed and verified before smoke.
-    assert "--min-instances=1" in prod_job
-    assert "--max-instances=4" in prod_job
+    # Production: scale to zero, max 2 instances, concurrency 20, traffic routed and verified before smoke.
+    assert "--min-instances=0" in prod_job
+    assert "--max-instances=2" in prod_job
     assert "--concurrency=20" in prod_job
     prod_route = prod_job.index("gcloud run services update-traffic lagaw-api")
     prod_verify = prod_job.index("python3 scripts/verify_cloudrun_traffic.py")
